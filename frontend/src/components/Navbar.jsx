@@ -14,9 +14,12 @@ function Navbar() {
     <nav className="navbar">
       <Link to="/" className="brand">Skill Circle</Link>
       <div className="nav-links">
+        <Link to="/browse">Browse</Link>
         {user ? (
           <>
             <Link to="/dashboard">Dashboard</Link>
+            <Link to="/sessions">Sessions</Link>
+            <Link to="/credits">Credits</Link>
             <span className="nav-user">Hi, {user.name}</span>
             <button className="btn btn-outline" onClick={handleLogout}>Logout</button>
           </>

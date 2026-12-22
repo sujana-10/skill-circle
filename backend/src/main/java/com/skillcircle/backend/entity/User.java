@@ -29,6 +29,14 @@ public class User {
     @Column(length = 500)
     private String bio;
 
+    // total credits the user owns (including reserved ones)
+    @Column(nullable = false)
+    private int balance = 0;
+
+    // credits held for accepted sessions that are not completed yet
+    @Column(nullable = false)
+    private int reserved = 0;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -52,6 +60,12 @@ public class User {
 
     public String getBio() { return bio; }
     public void setBio(String bio) { this.bio = bio; }
+
+    public int getBalance() { return balance; }
+    public void setBalance(int balance) { this.balance = balance; }
+
+    public int getReserved() { return reserved; }
+    public void setReserved(int reserved) { this.reserved = reserved; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
