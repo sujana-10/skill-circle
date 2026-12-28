@@ -20,6 +20,7 @@ function Navbar() {
             <Link to="/dashboard">Dashboard</Link>
             <Link to="/sessions">Sessions</Link>
             <Link to="/credits">Credits</Link>
+            {user.role === "ADMIN" && <Link to="/admin/disputes">Admin</Link>}
             <span className="nav-user">Hi, {user.name}</span>
             <button className="btn btn-outline" onClick={handleLogout}>Logout</button>
           </>

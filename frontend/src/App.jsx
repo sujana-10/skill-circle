@@ -10,6 +10,9 @@ import SkillForm from "./pages/SkillForm";
 import Credits from "./pages/Credits";
 import Sessions from "./pages/Sessions";
 import RequestSession from "./pages/RequestSession";
+import ReviewForm from "./pages/ReviewForm";
+import DisputeForm from "./pages/DisputeForm";
+import AdminDisputes from "./pages/AdminDisputes";
 
 function App() {
   return (
@@ -66,6 +69,30 @@ function App() {
             element={
               <ProtectedRoute>
                 <RequestSession />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/review/:sessionId"
+            element={
+              <ProtectedRoute>
+                <ReviewForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dispute/:sessionId"
+            element={
+              <ProtectedRoute>
+                <DisputeForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/disputes"
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminDisputes />
               </ProtectedRoute>
             }
           />

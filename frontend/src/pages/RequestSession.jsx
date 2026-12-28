@@ -14,6 +14,7 @@ function RequestSession() {
 
   const [skill, setSkill] = useState(null);
   const [credits, setCredits] = useState(null);
+  const [reviews, setReviews] = useState([]);
   const [startTime, setStartTime] = useState("");
   const [hours, setHours] = useState(1);
   const [message, setMessage] = useState("");
@@ -26,6 +27,9 @@ function RequestSession() {
       .catch((err) => setError(err.message));
     apiRequest("/credits")
       .then(setCredits)
+      .catch((err) => setError(err.message));
+    apiRequest(`/reviews/skill/${skillId}`)
+      .then(setReviews)
       .catch((err) => setError(err.message));
   }, [skillId]);
 
@@ -90,6 +94,16 @@ function RequestSession() {
           {submitting ? "Sending..." : "Send request"}
         </button>
       </form>
+
+      <h3>What others say</h3>
+      {reviews.length === 0 && <p className="muted">No reviews yet.</p>}
+      {reviews.map((r) => (
+        <div key={r.id} className="review">
+          <strong>{"★".repeat(r.rating)}</strong>
+          <span className="muted"> {r.reviewerName}</span>
+          {r.comment && <p>{r.comment}</p>}
+        </div>
+      ))}
     </div>
   );
 }

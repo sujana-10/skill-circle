@@ -6,6 +6,7 @@ import com.skillcircle.backend.entity.Category;
 import com.skillcircle.backend.entity.Skill;
 import com.skillcircle.backend.entity.User;
 import com.skillcircle.backend.repository.CategoryRepository;
+import com.skillcircle.backend.repository.ReviewRepository;
 import com.skillcircle.backend.repository.SkillRepository;
 import com.skillcircle.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -21,13 +22,16 @@ public class SkillService {
     private final SkillRepository skillRepository;
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final ReviewRepository reviewRepository;
 
     public SkillService(SkillRepository skillRepository,
                         CategoryRepository categoryRepository,
-                        UserRepository userRepository) {
+                        UserRepository userRepository,
+                        ReviewRepository reviewRepository) {
         this.skillRepository = skillRepository;
         this.categoryRepository = categoryRepository;
         this.userRepository = userRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     @Transactional(readOnly = true)
@@ -104,6 +108,10 @@ public class SkillService {
     }
 
     private SkillResponse toResponse(Skill s) {
+        Double avg = reviewRepository.averageRatingForSkill(s.getId());
+        long count = reviewRepository.countForSkill(s.getId());
+        double rounded = (avg == null) ? 0 : Math.round(avg * 10.0) / 10.0;
+
         return new SkillResponse(
                 s.getId(),
                 s.getTitle(),
@@ -111,7 +119,9 @@ public class SkillService {
                 s.getCategory().getId(),
                 s.getCategory().getName(),
                 s.getOwner().getId(),
-                s.getOwner().getName()
+                s.getOwner().getName(),
+                rounded,
+                count
         );
     }
 }

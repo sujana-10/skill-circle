@@ -251,3 +251,34 @@ body {
 .status-completed { background: #dcfce7; color: #166534; }
 .status-declined,
 .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+.rating {
+  margin: 4px 0;
+  color: #b45309;
+  font-size: 0.9rem;
+}
+
+.review {
+  margin: 12px 0;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 6px;
+}
+
+.review p {
+  margin: 4px 0 0;
+}
+
+.status-disputed,
+.status-open { background: #ffedd5; color: #9a3412; }
+.status-resolved { background: #dcfce7; color: #166534; }
+
+.dispute-card textarea {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+}
