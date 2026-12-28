@@ -282,3 +282,51 @@ body {
   font-family: inherit;
   font-size: 1rem;
 }
+
+.score {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 2px 10px;
+  background: #0f766e;
+  color: #ffffff;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.reasons {
+  margin: 8px 0;
+  padding-left: 18px;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0 24px;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.availability {
+  border-collapse: collapse;
+  background: #ffffff;
+  margin: 12px 0 24px;
+}
+
+.availability th,
+.availability td {
+  padding: 10px 16px;
+  border: 1px solid #e5e7eb;
+  text-align: center;
+}

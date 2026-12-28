@@ -17,6 +17,7 @@ function Navbar() {
         <Link to="/browse">Browse</Link>
         {user ? (
           <>
+            <Link to="/recommended">For you</Link>
             <Link to="/dashboard">Dashboard</Link>
             <Link to="/sessions">Sessions</Link>
             <Link to="/credits">Credits</Link>

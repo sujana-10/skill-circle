@@ -13,6 +13,8 @@ import RequestSession from "./pages/RequestSession";
 import ReviewForm from "./pages/ReviewForm";
 import DisputeForm from "./pages/DisputeForm";
 import AdminDisputes from "./pages/AdminDisputes";
+import MatchingProfile from "./pages/MatchingProfile";
+import Recommended from "./pages/Recommended";
 
 function App() {
   return (
@@ -85,6 +87,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <DisputeForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/matching/profile"
+            element={
+              <ProtectedRoute>
+                <MatchingProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recommended"
+            element={
+              <ProtectedRoute>
+                <Recommended />
               </ProtectedRoute>
             }
           />
