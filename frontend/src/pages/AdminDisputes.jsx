@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api/client";
+import CategoryManager from "../components/CategoryManager";
 
 function DisputeCard({ dispute, onResolve }) {
   const [note, setNote] = useState("");
 
   return (
-    <div className="session-row dispute-card">
+    <div className="row dispute-row">
       <div>
-        <strong>{dispute.skillTitle}</strong>
+        <div className="row-title">
+          <strong>{dispute.skillTitle}</strong>
+        </div>
         <p className="muted">
           Learner: {dispute.learnerName} · Provider: {dispute.providerName} ·{" "}
           {dispute.hours} credit(s)
@@ -17,13 +20,14 @@ function DisputeCard({ dispute, onResolve }) {
         </p>
         <textarea
           rows={2}
+          aria-label="Note for both people"
           placeholder="Note for both people (optional)"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={500}
         />
       </div>
-      <div className="card-actions">
+      <div className="actions">
         <button
           className="btn"
           onClick={() => onResolve(dispute.id, "REFUND_LEARNER", note)}
@@ -31,7 +35,7 @@ function DisputeCard({ dispute, onResolve }) {
           Refund learner
         </button>
         <button
-          className="btn btn-outline"
+          className="btn btn-secondary"
           onClick={() => onResolve(dispute.id, "PAY_PROVIDER", note)}
         >
           Pay provider
@@ -72,16 +76,26 @@ function AdminDisputes() {
   }
 
   return (
-    <div>
-      <h2>Open disputes</h2>
+    <div className="page">
+      <div className="page-head">
+        <h1>Open disputes</h1>
+      </div>
       {error && <p className="error">{error}</p>}
       {loading && <p className="muted">Loading...</p>}
       {!loading && disputes.length === 0 && (
-        <p className="muted">No open disputes.</p>
+        <div className="empty">
+          <strong>No open disputes</strong>
+          <p>New reports from members will appear here.</p>
+        </div>
       )}
-      {disputes.map((d) => (
-        <DisputeCard key={d.id} dispute={d} onResolve={handleResolve} />
-      ))}
+      {disputes.length > 0 && (
+        <div className="list">
+          {disputes.map((d) => (
+            <DisputeCard key={d.id} dispute={d} onResolve={handleResolve} />
+          ))}
+        </div>
+      )}
+      <CategoryManager />
     </div>
   );
 }

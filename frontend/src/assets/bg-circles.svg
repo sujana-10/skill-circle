@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none" stroke="#000" stroke-width="2">
+  <!-- Used as a mask: the colour comes from the theme, not from this file -->
+  <g>
+    <circle cx="90" cy="180" r="90"/><circle cx="90" cy="180" r="160"/><circle cx="90" cy="180" r="230" stroke-dasharray="4 14"/>
+    <circle cx="1340" cy="300" r="120"/><circle cx="1340" cy="300" r="200"/><circle cx="1340" cy="300" r="280" stroke-dasharray="4 14"/>
+    <circle cx="520" cy="860" r="150"/><circle cx="700" cy="860" r="150"/><circle cx="610" cy="760" r="150" stroke-dasharray="4 14"/>
+  </g>
+  <g stroke-width="14" stroke-linecap="round">
+    <path d="M90 20a160 160 0 0 1 160 160"/>
+    <path d="M1140 300a200 200 0 0 1 200-200"/>
+    <path d="M550 860a150 150 0 0 1 150-150"/>
+  </g>
+</svg>

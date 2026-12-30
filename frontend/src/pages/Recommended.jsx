@@ -16,33 +16,37 @@ function Recommended() {
   }, []);
 
   return (
-    <div>
-      <h2>Recommended for you</h2>
-      <p className="muted">
-        Ranked by your learning interests, shared free time and ratings.{" "}
-        <Link to="/matching/profile">Edit my preferences</Link>
-      </p>
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Recommended for you</h1>
+          <p className="muted">Ranked by your learning interests, shared free time and ratings.</p>
+        </div>
+        <Link to="/matching/profile" className="btn btn-secondary">Edit my preferences</Link>
+      </div>
 
       {error && <p className="error">{error}</p>}
       {loading && <p className="muted">Loading...</p>}
       {!loading && items.length === 0 && (
-        <p className="muted">No recommendations yet.</p>
+        <div className="empty">
+          <strong>No recommendations yet</strong>
+          <p>Tell us what you want to learn and when you are free.</p>
+          <Link to="/matching/profile" className="btn">Set my preferences</Link>
+        </div>
       )}
 
       <div className="grid">
         {items.map((item) => (
           <SkillCard key={item.skill.id} skill={item.skill}>
-            <span className="score">Match {item.score}%</span>
+            <span className="badge score">Match {item.score}%</span>
             <ul className="reasons">
               {item.reasons.map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}
             </ul>
-            <div className="card-actions">
-              <Link to={`/request/${item.skill.id}`} className="btn">
+            <Link to={`/request/${item.skill.id}`} className="btn">
                 Request session
               </Link>
-            </div>
           </SkillCard>
         ))}
       </div>

@@ -72,62 +72,73 @@ function MatchingProfile() {
   }
 
   return (
-    <div>
-      <h2>My preferences</h2>
-      <p className="muted">
-        These help us recommend skills and people that fit you.
-      </p>
+    <div className="page narrow">
+      <div className="page-head">
+        <div>
+          <h1>My preferences</h1>
+          <p className="muted">These help us recommend skills and people that fit you.</p>
+        </div>
+      </div>
       {error && <p className="error">{error}</p>}
 
-      <h3>What do you want to learn?</h3>
-      <div className="checks">
-        {categories.map((c) => (
-          <label key={c.id}>
-            <input
-              type="checkbox"
-              checked={interests.includes(c.id)}
-              onChange={() => toggleInterest(c.id)}
-            />
-            {c.name}
-          </label>
-        ))}
-      </div>
-
-      <h3>When are you usually free?</h3>
-      <table className="availability">
-        <thead>
-          <tr>
-            <th></th>
-            {PARTS.map(([value, label]) => (
-              <th key={value}>{label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {DAYS.map(([day, dayLabel]) => (
-            <tr key={day}>
-              <th>{dayLabel}</th>
-              {PARTS.map(([part]) => {
-                const key = `${day}|${part}`;
-                return (
-                  <td key={key}>
-                    <input
-                      type="checkbox"
-                      checked={slots.includes(key)}
-                      onChange={() => toggleSlot(key)}
-                    />
-                  </td>
-                );
-              })}
-            </tr>
+      <section className="panel">
+        <h2>What do you want to learn?</h2>
+        <div className="checks">
+          {categories.map((c) => (
+            <label key={c.id}>
+              <input
+                type="checkbox"
+                checked={interests.includes(c.id)}
+                onChange={() => toggleInterest(c.id)}
+              />
+              {c.name}
+            </label>
           ))}
-        </tbody>
-      </table>
+        </div>
+      </section>
 
-      <button className="btn" onClick={handleSave} disabled={saving}>
-        {saving ? "Saving..." : "Save preferences"}
-      </button>
-      {saved && <span className="muted"> Saved.</span>}
+      <section>
+        <h2>When are you usually free?</h2>
+        <div className="table-wrap">
+          <table className="table availability">
+            <thead>
+              <tr>
+                <th></th>
+                {PARTS.map(([value, label]) => (
+                  <th key={value}>{label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {DAYS.map(([day, dayLabel]) => (
+                <tr key={day}>
+                  <th>{dayLabel}</th>
+                  {PARTS.map(([part]) => {
+                    const key = `${day}|${part}`;
+                    return (
+                      <td key={key}>
+                        <input
+                          aria-label={`${dayLabel} ${part.toLowerCase()}`}
+                          type="checkbox"
+                          checked={slots.includes(key)}
+                          onChange={() => toggleSlot(key)}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div className="actions">
+        <button className="btn" onClick={handleSave} disabled={saving}>
+          {saving ? "Saving..." : "Save preferences"}
+        </button>
+        {saved && <span className="success" role="status">Saved.</span>}
+      </div>
     </div>
   );
 }

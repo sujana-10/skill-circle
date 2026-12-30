@@ -54,12 +54,11 @@ function SkillForm() {
   }
 
   return (
-    <div className="card">
-      <h2>{isEdit ? "Edit skill" : "Offer a skill"}</h2>
-      {error && <p className="error">{error}</p>}
+    <div className="card form-card">
+      <h1>{isEdit ? "Edit skill" : "Offer a skill"}</h1>
       <form onSubmit={handleSubmit}>
-        <label>Title</label>
-        <input
+        <label htmlFor="title">Title</label>
+        <input id="title"
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -67,8 +66,8 @@ function SkillForm() {
           required
         />
 
-        <label>Category</label>
-        <select
+        <label htmlFor="category">Category</label>
+        <select id="category"
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
           required
@@ -81,14 +80,15 @@ function SkillForm() {
           ))}
         </select>
 
-        <label>Description</label>
-        <textarea
+        <label htmlFor="description">Description</label>
+        <textarea id="description"
           rows={4}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={1000}
         />
 
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={submitting}>
           {submitting ? "Saving..." : "Save"}
         </button>

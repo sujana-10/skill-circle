@@ -56,17 +56,16 @@ function RequestSession() {
   }
 
   return (
-    <div className="card">
-      <h2>Request a session</h2>
+    <div className="card form-card">
+      <h1>Request a session</h1>
       {skill && <SkillCard skill={skill} />}
       {credits && (
         <p className="muted">You have {credits.available} available credits.</p>
       )}
-      {error && <p className="error">{error}</p>}
 
       <form onSubmit={handleSubmit}>
-        <label>Start time</label>
-        <input
+        <label htmlFor="startTime">Start time</label>
+        <input id="startTime"
           type="datetime-local"
           value={startTime}
           min={nowForInput()}
@@ -74,36 +73,41 @@ function RequestSession() {
           required
         />
 
-        <label>Hours (1 hour = 1 credit)</label>
-        <select value={hours} onChange={(e) => setHours(e.target.value)}>
+        <label htmlFor="hours">Hours (1 hour = 1 credit)</label>
+        <select id="hours" value={hours} onChange={(e) => setHours(e.target.value)}>
           <option value={1}>1</option>
           <option value={2}>2</option>
           <option value={3}>3</option>
           <option value={4}>4</option>
         </select>
 
-        <label>Message (optional)</label>
-        <textarea
+        <label htmlFor="message">Message (optional)</label>
+        <textarea id="message"
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           maxLength={500}
         />
 
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={submitting || !skill}>
           {submitting ? "Sending..." : "Send request"}
         </button>
       </form>
 
-      <h3>What others say</h3>
-      {reviews.length === 0 && <p className="muted">No reviews yet.</p>}
-      {reviews.map((r) => (
-        <div key={r.id} className="review">
-          <strong>{"★".repeat(r.rating)}</strong>
-          <span className="muted"> {r.reviewerName}</span>
-          {r.comment && <p>{r.comment}</p>}
-        </div>
-      ))}
+      <section className="reviews">
+        <h2>What others say</h2>
+        {reviews.length === 0 && <p className="muted">No reviews yet.</p>}
+        {reviews.map((r) => (
+          <div key={r.id} className="review">
+            <span className="stars" aria-label={`${r.rating} out of 5`}>
+              {"★".repeat(r.rating)}
+            </span>
+            <span className="muted">{r.reviewerName}</span>
+            {r.comment && <p>{r.comment}</p>}
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

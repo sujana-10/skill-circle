@@ -36,17 +36,20 @@ function Browse() {
   }, [categoryId, query]);
 
   return (
-    <div>
-      <h2>Browse skills</h2>
+    <div className="page">
+      <div className="page-head">
+        <h1>Browse skills</h1>
+      </div>
 
       <div className="toolbar">
         <input
           type="text"
+          aria-label="Search by title"
           placeholder="Search by title..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        <select aria-label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
           <option value="">All categories</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -59,18 +62,19 @@ function Browse() {
       {error && <p className="error">{error}</p>}
       {loading && <p className="muted">Loading...</p>}
       {!loading && skills.length === 0 && (
-        <p className="muted">No skills found.</p>
+        <div className="empty">
+          <strong>No skills found</strong>
+          <p>Try a different word or choose another category.</p>
+        </div>
       )}
 
       <div className="grid">
         {skills.map((skill) => (
           <SkillCard key={skill.id} skill={skill}>
             {user && user.id !== skill.ownerId && (
-              <div className="card-actions">
-                <Link to={`/request/${skill.id}`} className="btn">
-                  Request session
-                </Link>
-              </div>
+              <Link to={`/request/${skill.id}`} className="btn">
+                Request session
+              </Link>
             )}
             {!user && <p className="muted">Log in to request a session</p>}
           </SkillCard>

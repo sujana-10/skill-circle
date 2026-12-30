@@ -49,8 +49,8 @@ function DisputeForm() {
   }
 
   return (
-    <div className="card">
-      <h2>Report a problem</h2>
+    <div className="card form-card">
+      <h1>Report a problem</h1>
       {session && (
         <p className="muted">
           {session.skillTitle} with {otherName} ·{" "}
@@ -60,17 +60,17 @@ function DisputeForm() {
       <p className="muted">
         An admin will review this. The credits stay reserved until it is resolved.
       </p>
-      {error && <p className="error">{error}</p>}
 
       <form onSubmit={handleSubmit}>
-        <label>What went wrong?</label>
-        <textarea
+        <label htmlFor="reason">What went wrong?</label>
+        <textarea id="reason"
           rows={5}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           maxLength={1000}
           required
         />
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={submitting || !session}>
           {submitting ? "Sending..." : "Submit dispute"}
         </button>

@@ -26,32 +26,33 @@ function Register() {
   }
 
   return (
-    <div className="card">
-      <h2>Create account</h2>
-      {error && <p className="error">{error}</p>}
+    <div className="card form-card">
+      <h1>Create account</h1>
       <form onSubmit={handleSubmit}>
-        <label>Name</label>
-        <input
+        <label htmlFor="name">Name</label>
+        <input id="name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
-        <label>Email</label>
-        <input
+        <label htmlFor="email">Email</label>
+        <input id="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <label>Password (min 6 characters)</label>
-        <input
+        <label htmlFor="password">Password</label>
+        <input id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           minLength={6}
           required
         />
+        <p className="hint">At least 6 characters</p>
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={submitting}>
           {submitting ? "Creating..." : "Register"}
         </button>

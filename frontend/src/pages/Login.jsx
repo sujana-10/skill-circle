@@ -25,24 +25,27 @@ function Login() {
   }
 
   return (
-    <div className="card">
-      <h2>Login</h2>
-      {error && <p className="error">{error}</p>}
+    <div className="card form-card">
+      <Link to="/" className="btn btn-secondary back-link">
+        <span aria-hidden="true">←</span> Back to home
+      </Link>
+      <h1>Welcome back</h1>
       <form onSubmit={handleSubmit}>
-        <label>Email</label>
-        <input
+        <label htmlFor="email">Email</label>
+        <input id="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <label>Password</label>
-        <input
+        <label htmlFor="password">Password</label>
+        <input id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={submitting}>
           {submitting ? "Logging in..." : "Login"}
         </button>

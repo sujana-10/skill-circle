@@ -50,18 +50,17 @@ function ReviewForm() {
   }
 
   return (
-    <div className="card">
-      <h2>Leave a review</h2>
+    <div className="card form-card">
+      <h1>Leave a review</h1>
       {session && (
         <p className="muted">
           {session.skillTitle} with {otherName}
         </p>
       )}
-      {error && <p className="error">{error}</p>}
 
       <form onSubmit={handleSubmit}>
-        <label>Rating</label>
-        <select value={rating} onChange={(e) => setRating(e.target.value)}>
+        <label htmlFor="rating">Rating</label>
+        <select id="rating" value={rating} onChange={(e) => setRating(e.target.value)}>
           <option value={5}>5 - Excellent</option>
           <option value={4}>4 - Good</option>
           <option value={3}>3 - Okay</option>
@@ -69,14 +68,15 @@ function ReviewForm() {
           <option value={1}>1 - Bad</option>
         </select>
 
-        <label>Comment (optional)</label>
-        <textarea
+        <label htmlFor="comment">Comment (optional)</label>
+        <textarea id="comment"
           rows={4}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           maxLength={500}
         />
 
+        {error && <p className="error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={submitting || !session}>
           {submitting ? "Saving..." : "Submit review"}
         </button>

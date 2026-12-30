@@ -13,6 +13,10 @@ public class Category {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
+    // Optional picture uploaded by an admin, stored as a data URL (data:image/png;base64,...)
+    @Column(length = 300_000)
+    private String image;
+
     public Category() {
     }
 
@@ -25,4 +29,7 @@ public class Category {
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+
+    public String getImage() { return image; }
+    public void setImage(String image) { this.image = image; }
 }

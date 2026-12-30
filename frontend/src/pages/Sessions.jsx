@@ -11,12 +11,14 @@ function SessionRow({ session, role, reviewed, onAction }) {
   const otherName = role === "learner" ? session.providerName : session.learnerName;
 
   return (
-    <div className="session-row">
+    <div className="row">
       <div>
-        <strong>{session.skillTitle}</strong>
-        <span className={`status status-${session.status.toLowerCase()}`}>
-          {session.status}
-        </span>
+        <div className="row-title">
+          <strong>{session.skillTitle}</strong>
+          <span className={`status status-${session.status.toLowerCase()}`}>
+            {session.status}
+          </span>
+        </div>
         <p className="muted">
           {role === "learner" ? "with" : "requested by"} {otherName} ·{" "}
           {new Date(session.startTime).toLocaleString()} · {session.hours} hour(s)
@@ -34,14 +36,14 @@ function SessionRow({ session, role, reviewed, onAction }) {
         )}
       </div>
 
-      <div className="card-actions">
+      <div className="actions">
         {session.status === "PENDING" && role === "provider" && (
           <>
             <button className="btn" onClick={() => onAction(session.id, "accept")}>
               Accept
             </button>
             <button
-              className="btn btn-outline"
+              className="btn btn-danger"
               onClick={() => onAction(session.id, "decline")}
             >
               Decline
@@ -50,7 +52,7 @@ function SessionRow({ session, role, reviewed, onAction }) {
         )}
         {session.status === "PENDING" && role === "learner" && (
           <button
-            className="btn btn-outline"
+            className="btn btn-danger"
             onClick={() => onAction(session.id, "cancel")}
           >
             Cancel
@@ -58,7 +60,7 @@ function SessionRow({ session, role, reviewed, onAction }) {
         )}
         {session.status === "ACCEPTED" && !started && (
           <button
-            className="btn btn-outline"
+            className="btn btn-danger"
             onClick={() => onAction(session.id, "cancel")}
           >
             Cancel
@@ -70,7 +72,7 @@ function SessionRow({ session, role, reviewed, onAction }) {
           </button>
         )}
         {session.status === "ACCEPTED" && started && (
-          <Link to={`/dispute/${session.id}`} className="btn btn-outline">
+          <Link to={`/dispute/${session.id}`} className="btn btn-secondary">
             Report a problem
           </Link>
         )}
@@ -125,61 +127,95 @@ function Sessions() {
   }
 
   return (
-    <div>
-      <h2>Sessions</h2>
+    <div className="page">
+      <div className="page-head">
+        <h1>Sessions</h1>
+      </div>
       {error && <p className="error">{error}</p>}
 
-      <h3>Requests I made</h3>
-      {outgoing.length === 0 && <p className="muted">Nothing here yet.</p>}
-      {outgoing.map((s) => (
-        <SessionRow
-          key={s.id}
-          session={s}
-          role="learner"
-          reviewed={reviewedIds.includes(s.id)}
-          onAction={handleAction}
-        />
-      ))}
+      <section>
+        <div className="section-head">
+          <h2>Requests I made</h2>
+        </div>
+        {outgoing.length === 0 && (
+          <div className="empty">
+            <strong>Nothing here yet</strong>
+            <p>Sessions you request will show up here.</p>
+          </div>
+        )}
+        {outgoing.length > 0 && (
+          <div className="list">
+            {outgoing.map((s) => (
+              <SessionRow
+                key={s.id}
+                session={s}
+                role="learner"
+                reviewed={reviewedIds.includes(s.id)}
+                onAction={handleAction}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
-      <h3>Requests for my skills</h3>
-      {incoming.length === 0 && <p className="muted">Nothing here yet.</p>}
-      {incoming.map((s) => (
-        <SessionRow
-          key={s.id}
-          session={s}
-          role="provider"
-          reviewed={reviewedIds.includes(s.id)}
-          onAction={handleAction}
-        />
-      ))}
+      <section>
+        <div className="section-head">
+          <h2>Requests for my skills</h2>
+        </div>
+        {incoming.length === 0 && (
+          <div className="empty">
+            <strong>Nothing here yet</strong>
+            <p>Requests from people who want to learn from you will show up here.</p>
+          </div>
+        )}
+        {incoming.length > 0 && (
+          <div className="list">
+            {incoming.map((s) => (
+              <SessionRow
+                key={s.id}
+                session={s}
+                role="provider"
+                reviewed={reviewedIds.includes(s.id)}
+                onAction={handleAction}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       {disputes.length > 0 && (
-        <>
-          <h3>Disputes</h3>
-          {disputes.map((d) => (
-            <div key={d.id} className="session-row">
-              <div>
-                <strong>{d.skillTitle}</strong>
-                <span className={`status status-${d.status.toLowerCase()}`}>
-                  {d.status}
-                </span>
-                <p className="muted">
-                  Raised by {d.raisedByName} · {d.hours} credit(s)
-                </p>
-                <p>{d.reason}</p>
-                {d.status === "RESOLVED" && (
+        <section>
+          <div className="section-head">
+            <h2>Disputes</h2>
+          </div>
+          <div className="list">
+            {disputes.map((d) => (
+              <div key={d.id} className="row">
+                <div>
+                  <div className="row-title">
+                    <strong>{d.skillTitle}</strong>
+                    <span className={`status status-${d.status.toLowerCase()}`}>
+                      {d.status}
+                    </span>
+                  </div>
                   <p className="muted">
-                    Outcome:{" "}
-                    {d.resolution === "REFUND_LEARNER"
-                      ? "learner refunded"
-                      : "provider paid"}
-                    {d.adminNote ? ` · ${d.adminNote}` : ""}
+                    Raised by {d.raisedByName} · {d.hours} credit(s)
                   </p>
-                )}
+                  <p>{d.reason}</p>
+                  {d.status === "RESOLVED" && (
+                    <p className="muted">
+                      Outcome:{" "}
+                      {d.resolution === "REFUND_LEARNER"
+                        ? "learner refunded"
+                        : "provider paid"}
+                      {d.adminNote ? ` · ${d.adminNote}` : ""}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );
