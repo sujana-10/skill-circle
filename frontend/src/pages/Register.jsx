@@ -27,6 +27,9 @@ function Register() {
 
   return (
     <div className="card form-card">
+      <Link to="/" className="btn btn-secondary back-link">
+        <span aria-hidden="true">←</span> Back to home
+      </Link>
       <h1>Create account</h1>
       <form onSubmit={handleSubmit}>
         <label htmlFor="name">Name</label>
