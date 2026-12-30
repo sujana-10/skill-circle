@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -28,13 +29,25 @@ function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [compact, setCompact] = useState(false);
+
+  // Shrink to a slim bar once the page is scrolled. The two different limits
+  // stop it flickering when the height change moves the scroll position.
+  useEffect(() => {
+    function onScroll() {
+      setCompact((was) => window.scrollY > (was ? 10 : 100));
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   function handleLogout() {
     logout();
     navigate("/");
   }
 
   return (
-    <nav className="navbar">
+    <nav className={compact ? "navbar compact" : "navbar"}>
       <div className="navbar-inner">
         <Link to="/" className="brand">Skill Circle</Link>
         <div className="nav-links">
