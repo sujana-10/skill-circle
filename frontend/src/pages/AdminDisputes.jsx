@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api/client";
-import CategoryManager from "../components/CategoryManager";
 
 function DisputeCard({ dispute, onResolve }) {
   const [note, setNote] = useState("");
@@ -78,7 +77,7 @@ function AdminDisputes() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Open disputes</h1>
+        <h2>Open disputes</h2>
       </div>
       {error && <p className="error">{error}</p>}
       {loading && <p className="muted">Loading...</p>}
@@ -95,7 +94,6 @@ function AdminDisputes() {
           ))}
         </div>
       )}
-      <CategoryManager />
     </div>
   );
 }

@@ -120,6 +120,7 @@ public class SkillService {
                 s.getCategory().getName(),
                 s.getOwner().getId(),
                 s.getOwner().getName(),
+                s.getOwner().getBio(),
                 rounded,
                 count
         );

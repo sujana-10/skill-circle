@@ -8,6 +8,7 @@ public record SkillResponse(
         String categoryName,
         Long ownerId,
         String ownerName,
+        String ownerBio,
         double averageRating,
         long reviewCount
 ) {

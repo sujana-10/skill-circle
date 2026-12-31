@@ -72,9 +72,9 @@ function Dashboard() {
             </div>
           </dl>
           <div className="actions">
-            <Link to="/recommended" className="btn">See skills for you</Link>
-            <Link to="/browse" className="btn btn-secondary">Browse all</Link>
-            <Link to="/credits" className="dash-history">History</Link>
+            <Link to="/recommended-skills" className="btn">See skills for you</Link>
+            <Link to="/browse-skills" className="btn btn-secondary">Browse all</Link>
+            <Link to="/credit-history" className="dash-history">History</Link>
           </div>
         </div>
         <img className="dash-hero-photo" src={skillsImage} alt="An open book sharing skills: language, music, art, fitness, technology, cooking and science" />
@@ -101,7 +101,7 @@ function Dashboard() {
               </div>
             </SkillCard>
           ))}
-          <Link to="/skills/new" className="add-tile">
+          <Link to="/skills/offer" className="add-tile">
             <span aria-hidden="true">+</span>
             Add skill
           </Link>
@@ -111,14 +111,14 @@ function Dashboard() {
       <section>
         <div className="section-head">
           <h2>Upcoming sessions</h2>
-          <Link to="/sessions">All sessions</Link>
+          <Link to="/my-sessions">All sessions</Link>
         </div>
         {upcoming === null && !error && <p className="muted">Loading...</p>}
         {upcoming?.length === 0 && (
           <div className="empty">
             <strong>Nothing booked yet</strong>
             <p>Find a skill you want to learn and request a session.</p>
-            <Link to="/browse" className="btn btn-secondary">Browse skills</Link>
+            <Link to="/browse-skills" className="btn btn-secondary">Browse skills</Link>
           </div>
         )}
         {upcoming?.length > 0 && (

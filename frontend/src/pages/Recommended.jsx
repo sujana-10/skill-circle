@@ -22,7 +22,7 @@ function Recommended() {
           <h1>Recommended for you</h1>
           <p className="muted">Ranked by your learning interests, shared free time and ratings.</p>
         </div>
-        <Link to="/matching/profile" className="btn btn-secondary">Edit my preferences</Link>
+        <Link to="/my-preferences" className="btn btn-secondary">Edit my preferences</Link>
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -31,7 +31,7 @@ function Recommended() {
         <div className="empty">
           <strong>No recommendations yet</strong>
           <p>Tell us what you want to learn and when you are free.</p>
-          <Link to="/matching/profile" className="btn">Set my preferences</Link>
+          <Link to="/my-preferences" className="btn">Set my preferences</Link>
         </div>
       )}
 
@@ -44,7 +44,7 @@ function Recommended() {
                 <li key={reason}>{reason}</li>
               ))}
             </ul>
-            <Link to={`/request/${item.skill.id}`} className="btn">
+            <Link to={`/request-session/${item.skill.id}`} className="btn">
                 Request session
               </Link>
           </SkillCard>

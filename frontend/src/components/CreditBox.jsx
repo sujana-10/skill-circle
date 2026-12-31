@@ -29,7 +29,7 @@ function CreditBox() {
         <span className="stat-value">{credits.balance}</span>
         <span className="stat-label">Total</span>
       </div>
-      <Link to="/credits" className="btn btn-outline">View history</Link>
+      <Link to="/credit-history" className="btn btn-outline">View history</Link>
     </div>
   );
 }

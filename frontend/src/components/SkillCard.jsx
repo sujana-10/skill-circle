@@ -10,6 +10,11 @@ function SkillCard({ skill, children }) {
         </div>
         <h3>{skill.title}</h3>
         <p className="muted">by {skill.ownerName}</p>
+        {skill.ownerBio && (
+          <p className="owner-bio" title={skill.ownerBio}>
+            <strong>About {skill.ownerName}:</strong> {skill.ownerBio}
+          </p>
+        )}
         <p className="rating">
           {skill.reviewCount > 0
             ? `★ ${skill.averageRating} (${skill.reviewCount} review${skill.reviewCount > 1 ? "s" : ""})`

@@ -1,6 +1,27 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
+
+// The tear-off stub on the left of each session: when it happens
+function DateStub({ value }) {
+  const date = new Date(value);
+  return (
+    <time className="ses-date" dateTime={value}>
+      <span>{date.toLocaleDateString(undefined, { month: "short" })}</span>
+      <strong>{date.getDate()}</strong>
+      <span>{date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</span>
+    </time>
+  );
+}
+
+// Is this session waiting for me to do something?
+function needsMe(session, role) {
+  if (session.status === "PENDING") return role === "provider";
+  const iConfirmed = role === "learner" ? session.learnerConfirmed : session.providerConfirmed;
+  return session.status === "ACCEPTED" && !iConfirmed && new Date(session.startTime) <= new Date();
+}
+
+const hoursText = (n) => `${n} ${n === 1 ? "hour" : "hours"} · ${n} ${n === 1 ? "credit" : "credits"}`;
 
 function SessionRow({ session, role, reviewed, onAction }) {
   const started = new Date(session.startTime) <= new Date();
@@ -11,8 +32,9 @@ function SessionRow({ session, role, reviewed, onAction }) {
   const otherName = role === "learner" ? session.providerName : session.learnerName;
 
   return (
-    <div className="row">
-      <div>
+    <li className={`ses-item ses-${session.status.toLowerCase()}`}>
+      <DateStub value={session.startTime} />
+      <div className="ses-info">
         <div className="row-title">
           <strong>{session.skillTitle}</strong>
           <span className={`status status-${session.status.toLowerCase()}`}>
@@ -20,15 +42,13 @@ function SessionRow({ session, role, reviewed, onAction }) {
           </span>
         </div>
         <p className="muted">
-          {role === "learner" ? "with" : "requested by"} {otherName} ·{" "}
-          {new Date(session.startTime).toLocaleString()} · {session.hours} hour(s)
-          = {session.hours} credit(s)
+          {role === "learner" ? "with" : "requested by"} {otherName} · {hoursText(session.hours)}
         </p>
-        {session.message && <p>{session.message}</p>}
+        {session.message && <p className="ses-message">“{session.message}”</p>}
         {session.status === "ACCEPTED" && (
-          <p className="muted">
-            You: {iConfirmed ? "confirmed" : "not confirmed"} · Other person:{" "}
-            {otherConfirmed ? "confirmed" : "not confirmed"}
+          <p className="ses-confirm">
+            <span className={iConfirmed ? "is-done" : ""}>You: {iConfirmed ? "confirmed" : "not confirmed"}</span>
+            <span className={otherConfirmed ? "is-done" : ""}>{otherName}: {otherConfirmed ? "confirmed" : "not confirmed"}</span>
           </p>
         )}
         {session.status === "DISPUTED" && (
@@ -72,12 +92,12 @@ function SessionRow({ session, role, reviewed, onAction }) {
           </button>
         )}
         {session.status === "ACCEPTED" && started && (
-          <Link to={`/dispute/${session.id}`} className="btn btn-secondary">
+          <Link to={`/report-problem/${session.id}`} className="btn btn-secondary">
             Report a problem
           </Link>
         )}
         {session.status === "COMPLETED" && !reviewed && (
-          <Link to={`/review/${session.id}`} className="btn">
+          <Link to={`/leave-review/${session.id}`} className="btn">
             Leave a review
           </Link>
         )}
@@ -85,7 +105,7 @@ function SessionRow({ session, role, reviewed, onAction }) {
           <span className="muted">Reviewed</span>
         )}
       </div>
-    </div>
+    </li>
   );
 }
 
@@ -95,6 +115,7 @@ function Sessions() {
   const [reviewedIds, setReviewedIds] = useState([]);
   const [disputes, setDisputes] = useState([]);
   const [error, setError] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
 
   function load() {
     apiRequest("/sessions/outgoing")
@@ -126,97 +147,89 @@ function Sessions() {
     }
   }
 
+  const views = [
+    {
+      key: "made",
+      label: "Requests I made",
+      items: outgoing,
+      role: "learner",
+      empty: "Sessions you request will show up here.",
+    },
+    {
+      key: "received",
+      label: "Requests for my skills",
+      items: incoming,
+      role: "provider",
+      empty: "Requests from people who want to learn from you will show up here.",
+    },
+    { key: "disputes", label: "Disputes", items: disputes, empty: "You have no disputes." },
+  ];
+  const view = views.find((v) => v.key === searchParams.get("view")) ?? views[0];
+
   return (
-    <div className="page">
-      <div className="page-head">
+    <div className="card ses-card">
+      <header className="ses-head">
         <h1>Sessions</h1>
-      </div>
-      {error && <p className="error">{error}</p>}
-
-      <section>
-        <div className="section-head">
-          <h2>Requests I made</h2>
+        <div className="ses-tabs" role="group" aria-label="Show">
+          {views.map((v) => {
+            const waiting = v.role ? v.items.filter((item) => needsMe(item, v.role)).length : 0;
+            return (
+              <button
+                key={v.key}
+                type="button"
+                aria-pressed={v === view}
+                onClick={() => setSearchParams({ view: v.key }, { replace: true })}
+              >
+                {v.label} ({v.items.length})
+                {waiting > 0 && <span className="ses-waiting">{waiting} to do</span>}
+              </button>
+            );
+          })}
         </div>
-        {outgoing.length === 0 && (
+      </header>
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <div className="ses-scroll">
+        {view.items.length === 0 && (
           <div className="empty">
             <strong>Nothing here yet</strong>
-            <p>Sessions you request will show up here.</p>
+            <p>{view.empty}</p>
           </div>
         )}
-        {outgoing.length > 0 && (
-          <div className="list">
-            {outgoing.map((s) => (
-              <SessionRow
-                key={s.id}
-                session={s}
-                role="learner"
-                reviewed={reviewedIds.includes(s.id)}
-                onAction={handleAction}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section>
-        <div className="section-head">
-          <h2>Requests for my skills</h2>
-        </div>
-        {incoming.length === 0 && (
-          <div className="empty">
-            <strong>Nothing here yet</strong>
-            <p>Requests from people who want to learn from you will show up here.</p>
-          </div>
-        )}
-        {incoming.length > 0 && (
-          <div className="list">
-            {incoming.map((s) => (
-              <SessionRow
-                key={s.id}
-                session={s}
-                role="provider"
-                reviewed={reviewedIds.includes(s.id)}
-                onAction={handleAction}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {disputes.length > 0 && (
-        <section>
-          <div className="section-head">
-            <h2>Disputes</h2>
-          </div>
-          <div className="list">
-            {disputes.map((d) => (
-              <div key={d.id} className="row">
-                <div>
-                  <div className="row-title">
-                    <strong>{d.skillTitle}</strong>
-                    <span className={`status status-${d.status.toLowerCase()}`}>
-                      {d.status}
-                    </span>
-                  </div>
-                  <p className="muted">
-                    Raised by {d.raisedByName} · {d.hours} credit(s)
-                  </p>
-                  <p>{d.reason}</p>
-                  {d.status === "RESOLVED" && (
+        <ul className="ses-list">
+          {view.role
+            ? view.items.map((s) => (
+                <SessionRow
+                  key={s.id}
+                  session={s}
+                  role={view.role}
+                  reviewed={reviewedIds.includes(s.id)}
+                  onAction={handleAction}
+                />
+              ))
+            : view.items.map((d) => (
+                <li key={d.id} className={`ses-item ses-no-date ses-${d.status.toLowerCase()}`}>
+                  <div className="ses-info">
+                    <div className="row-title">
+                      <strong>{d.skillTitle}</strong>
+                      <span className={`status status-${d.status.toLowerCase()}`}>{d.status}</span>
+                    </div>
                     <p className="muted">
-                      Outcome:{" "}
-                      {d.resolution === "REFUND_LEARNER"
-                        ? "learner refunded"
-                        : "provider paid"}
-                      {d.adminNote ? ` · ${d.adminNote}` : ""}
+                      Raised by {d.raisedByName} · {d.hours} {d.hours === 1 ? "credit" : "credits"}
                     </p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+                    <p>{d.reason}</p>
+                    {d.status === "RESOLVED" && (
+                      <p className="muted">
+                        Outcome: {d.resolution === "REFUND_LEARNER" ? "learner refunded" : "provider paid"}
+                        {d.adminNote ? ` · ${d.adminNote}` : ""}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+        </ul>
+      </div>
     </div>
   );
 }

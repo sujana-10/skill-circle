@@ -2,6 +2,8 @@ package com.skillcircle.backend.service;
 
 import com.skillcircle.backend.dto.AuthResponse;
 import com.skillcircle.backend.dto.LoginRequest;
+import com.skillcircle.backend.dto.PasswordChangeRequest;
+import com.skillcircle.backend.dto.ProfileUpdateRequest;
 import com.skillcircle.backend.dto.RegisterRequest;
 import com.skillcircle.backend.dto.UserResponse;
 import com.skillcircle.backend.entity.User;
@@ -60,12 +62,34 @@ public class AuthService {
     }
 
     public UserResponse getByEmail(String email) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        return toResponse(findByEmail(email));
+    }
+
+    @Transactional
+    public UserResponse updateProfile(String email, ProfileUpdateRequest request) {
+        User user = findByEmail(email);
+        user.setName(request.name().trim());
+        String bio = request.bio() == null ? "" : request.bio().trim();
+        user.setBio(bio.isEmpty() ? null : bio);
         return toResponse(user);
     }
 
+    @Transactional
+    public void changePassword(String email, PasswordChangeRequest request) {
+        User user = findByEmail(email);
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            // 400, not 401: the person is signed in, only the typed password is wrong
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+        }
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+    }
+
+    private User findByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
     private UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole());
+        return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole(), user.getBio());
     }
 }

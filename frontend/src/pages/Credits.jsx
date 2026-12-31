@@ -1,12 +1,29 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../api/client";
 
-function formatType(type) {
-  return type.replaceAll("_", " ").toLowerCase();
-}
+// What each kind of entry means. Holds move credits aside without changing the total.
+const TYPES = {
+  SIGNUP_BONUS: { label: "Welcome bonus", group: "earned", sign: "+", icon: "★" },
+  TRANSFER_IN: { label: "Earned", group: "earned", sign: "+", icon: "↓" },
+  TRANSFER_OUT: { label: "Spent", group: "spent", sign: "−", icon: "↑" },
+  RESERVE: { label: "Put on hold", group: "held", sign: "−", icon: "❚❚" },
+  RELEASE: { label: "Returned from hold", group: "held", sign: "+", icon: "↺" },
+};
+
+const FILTERS = [
+  ["all", "All"],
+  ["earned", "Earned"],
+  ["spent", "Spent"],
+  ["held", "Holds"],
+];
+
+const monthOf = (t) =>
+  new Date(t.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
 function Credits() {
   const [transactions, setTransactions] = useState([]);
+  const [credits, setCredits] = useState(null);
+  const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -15,55 +32,100 @@ function Credits() {
       .then(setTransactions)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+    apiRequest("/credits")
+      .then(setCredits)
+      .catch((err) => setError(err.message));
   }, []);
 
-  return (
-    <div className="page narrow">
-      <div className="page-head">
-        <h1>Credit history</h1>
-      </div>
-      {error && <p className="error">{error}</p>}
-      {loading && <p className="muted">Loading...</p>}
-      {!loading && transactions.length === 0 && (
-        <div className="empty">
-          <strong>No transactions yet</strong>
-          <p>Credits you earn and spend will be listed here.</p>
-        </div>
-      )}
+  const shown = transactions.filter((t) => filter === "all" || TYPES[t.type].group === filter);
 
-      {transactions.length > 0 && (
-        <div className="table-wrap">
-          <table className="table ledger">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Description</th>
-                <th className="num">Credits</th>
-              </tr>
-            </thead>
-            <tbody>
-              {transactions.map((t) => (
-                <tr key={t.id}>
-                  <td data-label="Date">{new Date(t.createdAt).toLocaleString()}</td>
-                  <td data-label="Type"><span className="type">{formatType(t.type)}</span></td>
-                  <td data-label="Description">{t.description}</td>
-                  <td
-                    data-label="Credits"
-                    className={`num ${
-                      t.type === "TRANSFER_OUT" || t.type === "RESERVE" ? "credit-out" : "credit-in"
-                    }`}
-                  >
-                    {t.type === "TRANSFER_OUT" || t.type === "RESERVE"
-                      ? `-${t.amount}`
-                      : `+${t.amount}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+  // The list arrives newest first, so each month's entries are already together
+  const months = [];
+  for (const t of shown) {
+    const month = monthOf(t);
+    if (months.at(-1)?.month !== month) months.push({ month, items: [] });
+    months.at(-1).items.push(t);
+  }
+
+  return (
+    <div className="card ledger-card">
+      <aside className="ledger-summary">
+        <h1>Credit history</h1>
+        {credits && (
+          <>
+            <p className="ledger-balance">
+              <strong>{credits.available}</strong>
+              <span>available to spend</span>
+            </p>
+            <dl>
+              <div>
+                <dt>On hold</dt>
+                <dd>{credits.reserved}</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>{credits.balance}</dd>
+              </div>
+            </dl>
+          </>
+        )}
+        <p className="ledger-note">1 credit = 1 hour</p>
+      </aside>
+
+      <section className="ledger-main">
+        <div className="ledger-filters" role="group" aria-label="Show">
+          {FILTERS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-      )}
+
+        {error && <p className="error" role="alert">{error}</p>}
+        {loading && <p className="muted">Loading...</p>}
+        {!loading && !error && shown.length === 0 && (
+          <div className="empty">
+            <strong>{filter === "all" ? "No transactions yet" : "Nothing here yet"}</strong>
+            <p>Credits you earn and spend will be listed here.</p>
+          </div>
+        )}
+
+        <div className="ledger-list" tabIndex={0} role="region" aria-label="Transactions">
+          {months.map(({ month, items }) => (
+            <div key={month}>
+              <h2>{month}</h2>
+              <ul>
+                {items.map((t) => {
+                  const type = TYPES[t.type];
+                  return (
+                    <li key={t.id} className={`ledger-${type.group}`}>
+                      <span className="ledger-icon" aria-hidden="true">{type.icon}</span>
+                      <div>
+                        <strong>{type.label}</strong>
+                        <p>{t.description}</p>
+                        <time dateTime={t.createdAt}>
+                          {new Date(t.createdAt).toLocaleString(undefined, {
+                            day: "numeric",
+                            month: "short",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })}
+                        </time>
+                      </div>
+                      <span className="ledger-amount">{type.sign}{t.amount}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

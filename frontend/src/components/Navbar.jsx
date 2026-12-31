@@ -9,7 +9,6 @@ const icons = {
   dashboard: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   sessions: "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5",
   credits: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
-  admin: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",
 };
 
 function NavItem({ to, icon, children }) {
@@ -52,22 +51,26 @@ function Navbar() {
         <Link to="/" className="brand">Skill Circle</Link>
         <div className="nav-links">
           {user && <NavItem to="/dashboard" icon="dashboard">Dashboard</NavItem>}
-          <NavItem to="/browse" icon="browse">Browse</NavItem>
+          <NavItem to="/browse-skills" icon="browse">Browse</NavItem>
           {user && (
             <>
-              <NavItem to="/recommended" icon="forYou">For you</NavItem>
-              <NavItem to="/sessions" icon="sessions">Sessions</NavItem>
-              <NavItem to="/credits" icon="credits">Credits</NavItem>
-              {user.role === "ADMIN" && (
-                <NavItem to="/admin/disputes" icon="admin">Admin</NavItem>
-              )}
+              <NavItem to="/recommended-skills" icon="forYou">For you</NavItem>
+              <NavItem to="/my-sessions" icon="sessions">Sessions</NavItem>
+              <NavItem to="/credit-history" icon="credits">Credits</NavItem>
             </>
           )}
         </div>
         <div className="nav-account">
           {user ? (
             <>
-              <span className="nav-user">Hi, {user.name}</span>
+              <NavLink to="/my-profile" className="nav-profile" title={`${user.name}: your profile`} aria-label={`Your profile, ${user.name}`}>
+                <span className="nav-avatar">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6" />
+                  </svg>
+                </span>
+                <span className="nav-name">{user.name}</span>
+              </NavLink>
               <button className="btn btn-accent btn-sm" onClick={handleLogout}>Logout</button>
             </>
           ) : (

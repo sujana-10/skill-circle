@@ -41,7 +41,7 @@ function ReviewForm() {
         method: "POST",
         body: { sessionId: Number(sessionId), rating: Number(rating), comment },
       });
-      navigate("/sessions");
+      navigate("/my-sessions");
     } catch (err) {
       setError(err.message);
     } finally {

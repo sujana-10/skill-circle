@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-width="7">
-  <circle cx="16" cy="16" r="12" stroke="#2F5D3A"/>
-  <path d="M16 4a12 12 0 0 1 12 12" stroke="#E58A5C"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Skill Circle: two people trading skills (the arrows) for time (the clock hands) -->
+  <circle cx="16" cy="16" r="16" fill="#17301f"/>
+  <path d="M6.34 18.59A10 10 0 0 1 21.00 7.34" stroke="#e58a5c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M24.64 9.44L22.70 4.40L19.30 10.28Z" fill="#e58a5c"/>
+  <path d="M25.66 13.41A10 10 0 0 1 11.00 24.66" stroke="#faf8f4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M7.36 22.56L9.30 27.60L12.70 21.72Z" fill="#faf8f4"/>
+  <path d="M16 11v5l3.4 2.4" stroke="#faf8f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

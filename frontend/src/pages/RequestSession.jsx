@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
 import SkillCard from "../components/SkillCard";
-
-function nowForInput() {
-  const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
-  return d.toISOString().slice(0, 16);
-}
+import DateTimePicker from "../components/DateTimePicker";
 
 function RequestSession() {
   const { skillId } = useParams();
@@ -36,6 +32,10 @@ function RequestSession() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    if (!startTime || new Date(startTime) <= new Date()) {
+      setError("Pick a start time in the future.");
+      return;
+    }
     setSubmitting(true);
     try {
       await apiRequest("/sessions", {
@@ -47,7 +47,7 @@ function RequestSession() {
           message,
         },
       });
-      navigate("/sessions");
+      navigate("/my-sessions");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -56,58 +56,61 @@ function RequestSession() {
   }
 
   return (
-    <div className="card form-card">
-      <h1>Request a session</h1>
-      {skill && <SkillCard skill={skill} />}
-      {credits && (
-        <p className="muted">You have {credits.available} available credits.</p>
-      )}
+    <div className="card form-card request-card">
+      <div>
+        <h1>Request a session</h1>
+        {skill && <SkillCard skill={skill} />}
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="startTime">Start time</label>
-        <input id="startTime"
-          type="datetime-local"
-          value={startTime}
-          min={nowForInput()}
-          onChange={(e) => setStartTime(e.target.value)}
-          required
-        />
+        <section className="reviews">
+          <h2>What others say</h2>
+          {reviews.length === 0 && <p className="muted">No reviews yet.</p>}
+          {reviews.map((r) => (
+            <div key={r.id} className="review">
+              <span className="stars" aria-label={`${r.rating} out of 5`}>
+                {"★".repeat(r.rating)}
+              </span>
+              <span className="muted">{r.reviewerName}</span>
+              {r.comment && <p>{r.comment}</p>}
+            </div>
+          ))}
+        </section>
+      </div>
 
-        <label htmlFor="hours">Hours (1 hour = 1 credit)</label>
-        <select id="hours" value={hours} onChange={(e) => setHours(e.target.value)}>
-          <option value={1}>1</option>
-          <option value={2}>2</option>
-          <option value={3}>3</option>
-          <option value={4}>4</option>
-        </select>
+      <div>
+        {credits && (
+          <p className="muted">You have {credits.available} available credits.</p>
+        )}
 
-        <label htmlFor="message">Message (optional)</label>
-        <textarea id="message"
-          rows={3}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          maxLength={500}
-        />
+        <form onSubmit={handleSubmit}>
+          <label id="startTime-label" htmlFor="startTime">Start time</label>
+          <DateTimePicker id="startTime"
+            labelId="startTime-label"
+            value={startTime}
+            onChange={setStartTime}
+          />
 
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn" type="submit" disabled={submitting || !skill}>
-          {submitting ? "Sending..." : "Send request"}
-        </button>
-      </form>
+          <label htmlFor="hours">Hours (1 hour = 1 credit)</label>
+          <select id="hours" value={hours} onChange={(e) => setHours(e.target.value)}>
+            <option value={1}>1</option>
+            <option value={2}>2</option>
+            <option value={3}>3</option>
+            <option value={4}>4</option>
+          </select>
 
-      <section className="reviews">
-        <h2>What others say</h2>
-        {reviews.length === 0 && <p className="muted">No reviews yet.</p>}
-        {reviews.map((r) => (
-          <div key={r.id} className="review">
-            <span className="stars" aria-label={`${r.rating} out of 5`}>
-              {"★".repeat(r.rating)}
-            </span>
-            <span className="muted">{r.reviewerName}</span>
-            {r.comment && <p>{r.comment}</p>}
-          </div>
-        ))}
-      </section>
+          <label htmlFor="message">Message (optional)</label>
+          <textarea id="message"
+            rows={3}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            maxLength={500}
+          />
+
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn" type="submit" disabled={submitting || !skill}>
+            {submitting ? "Sending..." : "Send request"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

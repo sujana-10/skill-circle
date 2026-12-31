@@ -3,10 +3,15 @@ package com.skillcircle.backend.controller;
 import com.skillcircle.backend.dto.CategoryRequest;
 import com.skillcircle.backend.dto.DisputeResolveRequest;
 import com.skillcircle.backend.dto.DisputeResponse;
+import com.skillcircle.backend.dto.UserResponse;
 import com.skillcircle.backend.entity.Category;
+import com.skillcircle.backend.entity.User;
+import com.skillcircle.backend.enums.Role;
 import com.skillcircle.backend.repository.CategoryRepository;
+import com.skillcircle.backend.repository.UserRepository;
 import com.skillcircle.backend.service.DisputeService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -23,9 +28,49 @@ public class AdminController {
 
     private final CategoryRepository categoryRepository;
 
-    public AdminController(DisputeService disputeService, CategoryRepository categoryRepository) {
+    private final UserRepository userRepository;
+
+    public AdminController(DisputeService disputeService, CategoryRepository categoryRepository,
+                           UserRepository userRepository) {
         this.disputeService = disputeService;
         this.categoryRepository = categoryRepository;
+        this.userRepository = userRepository;
+    }
+
+    @GetMapping("/users")
+    public List<UserResponse> users() {
+        return userRepository.findAll(Sort.by("name")).stream()
+                .map(AdminController::summary)
+                .toList();
+    }
+
+    @PostMapping("/users/{id}/admin")
+    public ResponseEntity<?> addAdmin(@PathVariable Long id, Authentication authentication) {
+        return changeRole(id, Role.ADMIN, authentication);
+    }
+
+    @DeleteMapping("/users/{id}/admin")
+    public ResponseEntity<?> removeAdmin(@PathVariable Long id, Authentication authentication) {
+        return changeRole(id, Role.MEMBER, authentication);
+    }
+
+    private ResponseEntity<?> changeRole(Long id, Role role, Authentication authentication) {
+        User user = userRepository.findById(id).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "User not found"));
+        }
+        // Because nobody can remove themselves, there is always an administrator left
+        if (role == Role.MEMBER && user.getEmail().equals(authentication.getName())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", "You cannot remove your own administrator access"));
+        }
+        user.setRole(role);
+        return ResponseEntity.ok(summary(userRepository.save(user)));
+    }
+
+    private static UserResponse summary(User user) {
+        return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getRole(), user.getBio());
     }
 
     @PostMapping("/categories")

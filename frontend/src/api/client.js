@@ -1,4 +1,5 @@
-const BASE_URL = "http://localhost:8080/api";
+// Set VITE_API_URL (see frontend/.env.example) when the backend runs somewhere else
+const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080/api";
 
 export async function apiRequest(path, { method = "GET", body } = {}) {
   const token = localStorage.getItem("token");

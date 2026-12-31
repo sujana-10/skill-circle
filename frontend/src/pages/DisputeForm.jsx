@@ -40,7 +40,7 @@ function DisputeForm() {
         method: "POST",
         body: { sessionId: Number(sessionId), reason },
       });
-      navigate("/sessions");
+      navigate("/my-sessions");
     } catch (err) {
       setError(err.message);
     } finally {

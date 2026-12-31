@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, generatePath, useLocation, useParams } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
@@ -12,9 +12,29 @@ import Sessions from "./pages/Sessions";
 import RequestSession from "./pages/RequestSession";
 import ReviewForm from "./pages/ReviewForm";
 import DisputeForm from "./pages/DisputeForm";
-import AdminDisputes from "./pages/AdminDisputes";
 import MatchingProfile from "./pages/MatchingProfile";
 import Recommended from "./pages/Recommended";
+import Profile from "./pages/Profile";
+
+const MOVED = [
+  ["/browse", "/browse-skills"],
+  ["/credits", "/credit-history"],
+  ["/recommended", "/recommended-skills"],
+  ["/sessions", "/my-sessions"],
+  ["/profile", "/my-profile"],
+  ["/matching/profile", "/my-preferences"],
+  ["/skills/new", "/skills/offer"],
+  ["/request/:skillId", "/request-session/:skillId"],
+  ["/review/:sessionId", "/leave-review/:sessionId"],
+  ["/dispute/:sessionId", "/report-problem/:sessionId"],
+];
+
+// Forwards to the new address, carrying over the id and any ?query
+function Moved({ to }) {
+  const params = useParams();
+  const { search } = useLocation();
+  return <Navigate to={generatePath(to, params) + search} replace />;
+}
 
 function App() {
   return (
@@ -25,7 +45,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/browse" element={<Browse />} />
+          <Route path="/browse-skills" element={<Browse />} />
           <Route
             path="/dashboard"
             element={
@@ -35,7 +55,7 @@ function App() {
             }
           />
           <Route
-            path="/skills/new"
+            path="/skills/offer"
             element={
               <ProtectedRoute>
                 <SkillForm />
@@ -51,7 +71,7 @@ function App() {
             }
           />
           <Route
-            path="/credits"
+            path="/credit-history"
             element={
               <ProtectedRoute>
                 <Credits />
@@ -59,7 +79,7 @@ function App() {
             }
           />
           <Route
-            path="/sessions"
+            path="/my-sessions"
             element={
               <ProtectedRoute>
                 <Sessions />
@@ -67,7 +87,7 @@ function App() {
             }
           />
           <Route
-            path="/request/:skillId"
+            path="/request-session/:skillId"
             element={
               <ProtectedRoute>
                 <RequestSession />
@@ -75,7 +95,7 @@ function App() {
             }
           />
           <Route
-            path="/review/:sessionId"
+            path="/leave-review/:sessionId"
             element={
               <ProtectedRoute>
                 <ReviewForm />
@@ -83,7 +103,7 @@ function App() {
             }
           />
           <Route
-            path="/dispute/:sessionId"
+            path="/report-problem/:sessionId"
             element={
               <ProtectedRoute>
                 <DisputeForm />
@@ -91,7 +111,7 @@ function App() {
             }
           />
           <Route
-            path="/matching/profile"
+            path="/my-preferences"
             element={
               <ProtectedRoute>
                 <MatchingProfile />
@@ -99,21 +119,27 @@ function App() {
             }
           />
           <Route
-            path="/recommended"
+            path="/my-profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/recommended-skills"
             element={
               <ProtectedRoute>
                 <Recommended />
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/admin/disputes"
-            element={
-              <ProtectedRoute adminOnly>
-                <AdminDisputes />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/admin/disputes" element={<Navigate to="/my-profile?tab=disputes" replace />} />
+          {/* Old addresses forward to the new ones, so saved bookmarks keep working */}
+          {MOVED.map(([from, to]) => (
+            <Route key={from} path={from} element={<Moved to={to} />} />
+          ))}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </>

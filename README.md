@@ -88,6 +88,7 @@ Requirements: JDK 21, Node.js, MySQL.
    ```
    and log in again. An administrator cannot resolve disputes in their own
    sessions, so use a separate account for that.
+   After the first administrator, more can be added or removed from the Users tab on the profile page.
 
 ## Run the tests
 
@@ -140,7 +141,7 @@ Members set their interests and free time on the preferences page. The
 | Credits | `GET /api/credits`, `GET /api/credits/transactions` |
 | Reviews | `POST /api/reviews`, `GET /api/reviews/skill/{id}`, `GET /api/reviews/reviewed-sessions` |
 | Disputes | `POST /api/disputes`, `GET /api/disputes/mine` |
-| Admin | `GET /api/admin/disputes`, `POST /api/admin/disputes/{id}/resolve` |
+| Admin | `GET /api/admin/disputes`, `POST /api/admin/disputes/{id}/resolve`, `GET /api/admin/users`, `POST /api/admin/users/{id}/admin`, `DELETE /api/admin/users/{id}/admin` |
 | Matching | `GET /api/matching/profile`, `PUT /api/matching/profile`, `GET /api/matching/recommendations` |
 
 All endpoints except registration, login, health, categories and the skill

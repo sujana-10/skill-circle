@@ -36,13 +36,17 @@ export function AuthProvider({ children }) {
     await login(email, password);
   }
 
+  async function updateProfile(name, bio) {
+    setUser(await apiRequest("/auth/me", { method: "PUT", body: { name, bio } }));
+  }
+
   function logout() {
     localStorage.removeItem("token");
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile }}>
       {children}
     </AuthContext.Provider>
   );

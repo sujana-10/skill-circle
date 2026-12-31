@@ -61,7 +61,7 @@ function Home() {
             <Link to={startLink} className="btn">
               {user ? "Go to dashboard" : "Join the circle"}
             </Link>
-            <Link to="/browse" className="btn btn-secondary">Explore skills</Link>
+            <Link to="/browse-skills" className="btn btn-secondary">Explore skills</Link>
           </div>
         </div>
 
@@ -140,7 +140,7 @@ function Home() {
           {categories.map(({ id, name, image }) => {
             const [text, icon] = categoryDetails[name] ?? defaultDetails;
             return (
-              <Link to="/browse" key={id} className="category-card">
+              <Link to={`/browse-skills?category=${id}`} key={id} className="category-card">
                 <span className="ticket">
                   <span className="ticket-stub">
                     {image ? (
@@ -156,7 +156,7 @@ function Home() {
               </Link>
             );
           })}
-          <Link to="/browse" className="category-card category-all">
+          <Link to="/browse-skills" className="category-card category-all">
             <span className="ticket">
               <span className="ticket-stub">
                 <span className="category-icon"><Icon path="M7 17L17 7M9 7h8v8" /></span>
@@ -181,7 +181,7 @@ function Home() {
         </div>
         <div className="footer-line">
           <span><strong>Skill Circle</strong>, where 1 hour = 1 credit.</span>
-          <Link to="/browse">Browse skills</Link>
+          <Link to="/browse-skills">Browse skills</Link>
         </div>
       </footer>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import SkillCard from "../components/SkillCard";
@@ -8,7 +8,9 @@ function Browse() {
   const { user } = useAuth();
   const [categories, setCategories] = useState([]);
   const [skills, setSkills] = useState([]);
-  const [categoryId, setCategoryId] = useState("");
+  // The chosen category lives in the address, e.g. /browse-skills?category=2
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryId = searchParams.get("category") ?? "";
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -49,7 +51,7 @@ function Browse() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select aria-label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+        <select aria-label="Category" value={categoryId} onChange={(e) => setSearchParams(e.target.value ? { category: e.target.value } : {}, { replace: true })}>
           <option value="">All categories</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -72,7 +74,7 @@ function Browse() {
         {skills.map((skill) => (
           <SkillCard key={skill.id} skill={skill}>
             {user && user.id !== skill.ownerId && (
-              <Link to={`/request/${skill.id}`} className="btn">
+              <Link to={`/request-session/${skill.id}`} className="btn">
                 Request session
               </Link>
             )}
